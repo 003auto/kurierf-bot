@@ -5,12 +5,12 @@ Telegram-бот «Курьер РФ» — независимый сервис п
 
 Сценарий:
     /start (с меткой рекламы) → приветствие и меню →
-    согласие на обработку ПДн → анкета (10 вопросов, в основном кнопками) →
-    проверка ответов → заявка сохраняется в БД и уходит специалисту →
-    кнопка «Связаться со специалистом» (личка менеджера с готовым текстом).
+    короткая анкета (4 вопроса кнопками) →
+    кнопка «Отправить анкету менеджеру»: открывает личку менеджера,
+    где анкета уже вписана в поле сообщения — остаётся нажать «Отправить».
 
 Аналитика:
-    старт по метке → анкета заполнена → написал в личку менеджера
+    старт по метке → анкета заполнена в боте → отправил анкету в личку менеджера
     (личка считается через Telegram Business, бот подключается к аккаунту менеджера).
 
 Запуск:
@@ -49,9 +49,7 @@ from aiogram.types import (
     CallbackQuery,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
-    KeyboardButton,
     Message,
-    ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
 )
 
@@ -59,7 +57,8 @@ from aiogram.types import (
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 # Ник специалиста по подбору (без @) — для кнопки «Связаться со специалистом».
 HR_USERNAME = os.getenv("HR_USERNAME", "").lstrip("@")
-# Куда присылать новые заявки: ID чата/группы. Пусто = всем из ADMIN_IDS.
+# Дублировать готовые анкеты в чат/группу (ID). Пусто = не дублировать
+# (анкета и так приходит менеджеру в личку от самого соискателя).
 LEADS_CHAT_ID = os.getenv("LEADS_CHAT_ID", "").strip()
 # Ссылка на политику обработки персональных данных. Пусто = кнопка скрыта.
 PRIVACY_URL = os.getenv("PRIVACY_URL", "").strip()
@@ -86,8 +85,8 @@ WELCOME_TEXT = (
     "🚚 <b>КУРЬЕР РФ</b>\n\n"
     "👋 Добро пожаловать в «Курьер РФ»!\n\n"
     "Мы помогаем находить работу и подработку в сфере курьерской доставки по России.\n\n"
-    "📝 Пройдите короткое анкетирование, чтобы наш специалист подобрал подходящие "
-    "вакансии в вашем городе с учётом ваших пожеланий.\n\n"
+    "📝 Ответьте на 4 коротких вопроса — и отправьте готовую анкету менеджеру "
+    "в один клик. Он подберёт подходящие вакансии в вашем городе.\n\n"
     "✅ Подбор вакансий бесплатный.\n\n"
     f"<i>{SLOGAN}</i>"
 )
@@ -99,9 +98,9 @@ ABOUT_TEXT = (
     "с учётом города, опыта, графика и желаемого дохода.\n\n"
     "Наша задача — сделать поиск работы простым и удобным.\n\n"
     "<b>Как это работает:</b>\n"
-    "1. Вы заполняете короткую анкету в боте.\n"
-    "2. Заявка поступает специалисту по подбору персонала.\n"
-    "3. Специалист подбирает актуальные вакансии в вашем городе и связывается с вами.\n\n"
+    "1. Вы отвечаете на 4 коротких вопроса в боте.\n"
+    "2. Отправляете готовую анкету менеджеру в личку — одной кнопкой.\n"
+    "3. Менеджер подбирает актуальные вакансии в вашем городе и отвечает вам.\n\n"
     "<i>«Курьер РФ» не является курьерской службой: мы помогаем найти работу "
     "у работодателей в сфере доставки. Подбор вакансий для соискателей бесплатный.</i>"
 )
@@ -173,47 +172,32 @@ DIRECTIONS = [
     },
 ]
 
-CONSENT_TEXT = (
-    "🔒 <b>Согласие на обработку персональных данных</b>\n\n"
-    "Для подбора вакансий мы попросим: имя, город, возраст, пожелания по работе "
-    "и контакт для связи.\n\n"
-    "Нажимая «✅ Согласен(на)», вы даёте согласие на обработку этих данных в целях "
-    "подбора вакансий и на их передачу потенциальным работодателям для рассмотрения "
-    "вашей кандидатуры.\n\n"
-    "Паспортные данные, банковские реквизиты и фото документов мы не запрашиваем.\n\n"
-    "Отозвать согласие и удалить анкету можно в любой момент командой /delete_data."
+PD_NOTE = (
+    "🔒 <i>Отвечая на вопросы, вы соглашаетесь на обработку ответов в целях подбора "
+    "вакансий. Паспорт, банковские данные и фото документов мы не запрашиваем. "
+    "Удалить данные: /delete_data</i>"
 )
 
-THANKS_TEXT = (
-    "🎉 <b>Спасибо за заполнение анкеты!</b>\n\n"
-    "Ваша заявка принята. Специалист по подбору персонала ознакомится с вашими "
-    "ответами и свяжется с вами для обсуждения подходящих вакансий.\n\n"
-    "Если хотите ускорить подбор — напишите специалисту сами 👇"
+READY_TEXT = (
+    "✅ <b>Анкета готова!</b>\n\n"
+    "{form}\n\n"
+    "👇 Нажмите «📨 Отправить анкету менеджеру» — откроется чат с менеджером, "
+    "анкета уже будет вписана в сообщение. Останется только нажать «Отправить» ➤\n\n"
+    "Менеджер подберёт подходящие вакансии в вашем городе и ответит вам."
 )
 
 # ─────────────────────────── АНКЕТА ───────────────────────────
-# Порядок шагов. city_text — ввод города вручную (подшаг city).
-STEP_ORDER = ["name", "city", "age", "format", "transport",
-              "experience", "schedule", "income", "start", "contact"]
+# Только главное: остальное менеджер уточнит в переписке.
+# city_text — ввод города вручную (подшаг city).
+STEP_ORDER = ["city", "age", "format", "schedule"]
 
 QUESTIONS = {
-    "name": "Как вас зовут?\n\nНапишите имя сообщением или выберите вариант ниже.",
     "city": "В каком городе вы ищете работу?",
     "city_text": "Напишите название вашего города сообщением.",
     "age": ("Сколько вам лет?\n\n<i>Возрастные требования определяются условиями "
             "работодателя и законодательством.</i>"),
     "format": "Какой формат работы вам интересен?",
-    "transport": "Есть ли у вас собственный транспорт?",
-    "experience": "Есть ли у вас опыт работы в доставке?",
     "schedule": "Какой график вам подходит?",
-    "income": ("Какой доход в месяц вы хотели бы получать?\n\n<i>Это ваше пожелание: "
-               "реальные условия зависят от работодателя, региона, графика "
-               "и количества заказов.</i>"),
-    "start": "Когда вы готовы приступить к работе?",
-    "contact": ("Как с вами связаться?\n\n"
-                "• нажмите «📱 Поделиться номером»,\n"
-                "• или напишите номер телефона сообщением,\n"
-                "• или выберите «✈️ Связь через Telegram»."),
 }
 
 OPTIONS = {
@@ -221,39 +205,21 @@ OPTIONS = {
              "Казань", "Нижний Новгород", "Краснодар", "✏️ Другой город"],
     "age": ["16–17", "18–25", "26–35", "36–45", "46 и старше"],
     "format": ["🚶 Пеший", "🚴 Вело", "🏍 Мото", "🚗 Авто", "🤔 Пока не знаю"],
-    "transport": ["Нет", "Велосипед / самокат", "Мотоцикл / мопед", "Автомобиль"],
-    "experience": ["Есть опыт", "Нет опыта"],
     "schedule": ["Подработка", "Постоянная работа", "Пока не решил(а)"],
-    "income": ["до 40 000 ₽", "40 000–70 000 ₽", "70 000–100 000 ₽",
-               "от 100 000 ₽", "Обсужу со специалистом"],
-    "start": ["Готов(а) сразу", "В течение недели", "Через 2 недели и позже"],
 }
 CITY_OTHER = len(OPTIONS["city"]) - 1
 
 FIELD_LABELS = [
-    ("name", "👤 Имя"),
     ("city", "🏙 Город"),
     ("age", "🎂 Возраст"),
     ("format", "🚚 Формат"),
-    ("transport", "🛵 Транспорт"),
-    ("experience", "📦 Опыт"),
     ("schedule", "🕐 График"),
-    ("income", "💰 Желаемый доход"),
-    ("start", "🚀 Готовность"),
-    ("contact", "📞 Контакт"),
 ]
-
-# Кнопки reply-клавиатуры на шаге контакта
-BTN_SHARE_PHONE = "📱 Поделиться номером"
-BTN_TG_CONTACT = "✈️ Связь через Telegram"
-BTN_BACK = "⬅️ Назад"
 
 # Подписи шагов для статистики (где люди бросают анкету)
 STEP_SHORT = {
-    "consent": "згода", "name": "ім'я", "city": "місто", "city_text": "місто",
-    "age": "вік", "format": "формат", "transport": "транспорт",
-    "experience": "досвід", "schedule": "графік", "income": "дохід",
-    "start": "готовність", "contact": "контакт", "confirm": "перевірка",
+    "city": "місто", "city_text": "місто", "age": "вік",
+    "format": "формат", "schedule": "графік",
 }
 
 
@@ -517,7 +483,7 @@ def form_delete(uid: int):
         _DB.execute("DELETE FROM forms WHERE user_id=?", (uid,))
 
 
-def submit_application(uid: int, username: str = None):
+def submit_application(uid: int, username: str = None, full_name: str = None):
     """Переносит анкету из черновика в applications и считает её в статистике.
     Возвращает (строка applications, is_update) или (None, False),
     если анкеты нет / она не дозаполнена."""
@@ -538,14 +504,14 @@ def submit_application(uid: int, username: str = None):
             _DB.execute(
                 "UPDATE applications SET name=?, username=?, data=?, consent_at=?, "
                 "updated_at=? WHERE user_id=?",
-                (data.get("name"), username, payload, form["consent_at"], at, uid),
+                (full_name, username, payload, form["consent_at"], at, uid),
             )
         else:
             repeat = 1 if (user is not None and user["form_counted"]) else 0
             _DB.execute(
                 "INSERT INTO applications(user_id, name, username, source, data, consent_at, "
                 "created_at, day, updated_at, repeat) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (uid, data.get("name"), username, source, payload, form["consent_at"],
+                (uid, full_name, username, source, payload, form["consent_at"],
                  at, day, at, repeat),
             )
             _DB.execute(
@@ -761,7 +727,8 @@ def _app_data(app) -> dict:
 
 def _person_segment(uid: int, app, lead, msgs) -> str:
     d = _app_data(app)
-    name = html.escape(d.get("name") or (lead["name"] if lead is not None else "") or "Без імені")
+    name = html.escape((app["name"] if app is not None else None)
+                       or (lead["name"] if lead is not None else None) or "Без імені")
     link = f"https://t.me/{BOT_USERNAME}?start=lead_{uid}"
     marks = (" 📝" if app is not None else "") + (" 💬" if lead is not None else "")
     if (app is not None and app["repeat"]) or (lead is not None and lead["repeat"]):
@@ -771,7 +738,7 @@ def _person_segment(uid: int, app, lead, msgs) -> str:
         lines.append(f"{IND2}📝 {html.escape(_short(d.get('city', ''), 25))} · "
                      f"{html.escape(d.get('format', ''))}")
     if lead is None:
-        lines.append(f"{IND2}💬 в особисті ще не писав")
+        lines.append(f"{IND2}💬 анкету менеджеру ще не відправив")
     elif not lead["hr_replied_at"]:
         lines.append(f"{IND2}⏳ менеджер ще не відповів")
     elif not msgs:
@@ -918,8 +885,7 @@ def render_all():
     # Где бросают анкету
     drafts = _DB.execute("SELECT step, COUNT(*) AS c FROM forms GROUP BY step").fetchall()
     if drafts:
-        order = ["consent", "name", "city", "city_text", "age", "format", "transport",
-                 "experience", "schedule", "income", "start", "contact", "confirm"]
+        order = ["city", "city_text", "age", "format", "schedule"]
         agg = {}
         for r in drafts:
             k = STEP_SHORT.get(r["step"], r["step"])
@@ -959,7 +925,8 @@ def render_lead_card(user_id: int):
         "SELECT * FROM lead_msgs WHERE user_id=? ORDER BY n", (user_id,)
     ).fetchall()
     d = _app_data(app)
-    name = html.escape(d.get("name") or (ld["name"] if ld is not None else "") or "Без імені")
+    name = html.escape((app["name"] if app is not None else None)
+                       or (ld["name"] if ld is not None else None) or "Без імені")
     uname = (ld["username"] if ld is not None else None) or (app["username"] if app is not None else None)
     chat_link = f"https://t.me/{uname}" if uname else f"tg://user?id={user_id}"
     source = (app["source"] if app is not None else ld["source"]) or NO_SOURCE
@@ -975,7 +942,7 @@ def render_lead_card(user_id: int):
                      f"{datetime.fromisoformat(app['created_at']).strftime('%d.%m')}):")
         lines += application_lines(app)
         if app["consent_at"]:
-            lines.append(f"🔒 Згода на обробку ПД: "
+            lines.append(f"🔒 Почав відповідати (згода на обробку ПД): "
                          f"{datetime.fromisoformat(app['consent_at']).strftime('%d.%m.%Y %H:%M')}")
         if app["repeat"]:
             lines.append("🔁 Анкету вже заповнював раніше — у «За весь час» повторно не враховано")
@@ -1009,7 +976,7 @@ def render_lead_card(user_id: int):
         else:
             lines.append("⏳ Менеджер ще не відповів")
     else:
-        lines.append("💬 В особисті менеджеру ще не писав")
+        lines.append("💬 Анкету менеджеру в особисті ще не відправив")
 
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🗑 Закрити", callback_data="lc:close")],
@@ -1075,38 +1042,10 @@ def kb_direction_detail() -> InlineKeyboardMarkup:
     ])
 
 
-def kb_consent() -> InlineKeyboardMarkup:
-    rows = [[InlineKeyboardButton(text="✅ Согласен(на)", callback_data="f:consent")]]
-    if PRIVACY_URL:
-        rows.append([InlineKeyboardButton(text="📄 Политика обработки данных", url=PRIVACY_URL)])
-    rows.append([btn_home()])
-    return InlineKeyboardMarkup(inline_keyboard=rows)
-
-
-def kb_contact_reply() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=BTN_SHARE_PHONE, request_contact=True)],
-            [KeyboardButton(text=BTN_TG_CONTACT)],
-            [KeyboardButton(text=BTN_BACK)],
-        ],
-        resize_keyboard=True,
-        one_time_keyboard=True,
-        input_field_placeholder="+7 900 123-45-67",
-    )
-
-
-def kb_confirm() -> InlineKeyboardMarkup:
+def kb_ready(form_text: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="✅ Отправить заявку", callback_data="f:submit")],
-        [InlineKeyboardButton(text="✏️ Заполнить заново", callback_data="f:restart")],
-        [InlineKeyboardButton(text="✖️ Отменить", callback_data="f:cancel")],
-    ])
-
-
-def kb_thanks(prefill: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [btn_specialist(prefill)],
+        [InlineKeyboardButton(text="📨 Отправить анкету менеджеру", url=hr_url(form_text))],
+        [InlineKeyboardButton(text="✏️ Изменить ответы", callback_data="f:restart")],
         [btn_home()],
     ])
 
@@ -1125,49 +1064,52 @@ def _prev_step(step: str):
     return STEP_ORDER[i - 1] if i > 0 else None
 
 
-def _next_step(step: str) -> str:
+def _next_step(step: str):
+    """Следующий шаг или None, если анкета заполнена."""
     if step == "city_text":
         return "age"
     i = STEP_ORDER.index(step)
-    return STEP_ORDER[i + 1] if i + 1 < len(STEP_ORDER) else "confirm"
+    return STEP_ORDER[i + 1] if i + 1 < len(STEP_ORDER) else None
 
 
-def render_step(step: str, full_name: str = ""):
-    """Текст и inline-клавиатура шага (кроме contact и confirm)."""
+def render_step(step: str):
+    """Текст и inline-клавиатура шага."""
     rows = []
-    if step == "name":
-        if full_name:
-            rows.append([InlineKeyboardButton(text=f"✅ {_short(full_name, 30)}",
-                                              callback_data="f:nm")])
-    elif step in OPTIONS:
+    if step in OPTIONS:
         opts = OPTIONS[step]
         two = all(len(o) <= 18 for o in opts)
         btns = [InlineKeyboardButton(text=o, callback_data=f"f:a:{step}:{i}")
                 for i, o in enumerate(opts)]
-        if two:
-            rows += [btns[i:i + 2] for i in range(0, len(btns), 2)]
-        else:
-            rows += [[b] for b in btns]
+        rows += [btns[i:i + 2] for i in range(0, len(btns), 2)] if two else [[b] for b in btns]
     nav = []
     if _prev_step(step):
         nav.append(InlineKeyboardButton(text="⬅️ Назад", callback_data="f:back"))
     nav.append(InlineKeyboardButton(text="✖️ Отменить", callback_data="f:cancel"))
     rows.append(nav)
-    return _progress(step) + QUESTIONS[step], InlineKeyboardMarkup(inline_keyboard=rows)
+    if step == "city" and PRIVACY_URL:
+        rows.append([InlineKeyboardButton(text="📄 Политика обработки данных", url=PRIVACY_URL)])
+    text = _progress(step) + QUESTIONS[step]
+    if step == "city":
+        text += "\n\n" + PD_NOTE
+    return text, InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def render_confirm(data: dict) -> str:
-    lines = ["📋 <b>Проверьте вашу анкету</b>", ""]
-    lines += [f"{label}: {html.escape(str(data.get(key) or '—'))}" for key, label in FIELD_LABELS]
-    lines += ["", "Всё верно? Нажмите «✅ Отправить заявку»."]
+def _plain(v: str) -> str:
+    """Убирает эмодзи в начале варианта ответа («🚗 Авто» → «Авто»)."""
+    return re.sub(r"^[^\wА-Яа-яЁё]+", "", v or "").strip()
+
+
+def form_message(data: dict) -> str:
+    """Готовое первое сообщение менеджеру (вписывается в поле ввода)."""
+    lines = ["Здравствуйте! Хочу подобрать курьерскую вакансию.", "", "Анкета:"]
+    lines += [f"{label.split(' ', 1)[1]}: {_plain(str(data.get(key) or '—'))}"
+              for key, label in FIELD_LABELS]
     return "\n".join(lines)
 
 
-def thanks_prefill(data: dict) -> str:
-    fmt = re.sub(r"^[^\wА-Яа-яЁё]+", "", data.get("format", "")).strip()
-    return (f"Здравствуйте! Я заполнил(а) анкету в боте «{BRAND}». "
-            f"Меня зовут {data.get('name', '')}, город — {data.get('city', '')}, "
-            f"формат — {fmt}.")
+def form_preview(data: dict) -> str:
+    return "\n".join(f"{label}: {html.escape(str(data.get(key) or '—'))}"
+                     for key, label in FIELD_LABELS)
 
 
 # ─────────────────────────── ХЕНДЛЕРЫ ───────────────────────────
@@ -1279,118 +1221,76 @@ async def cb_menu(call: CallbackQuery):
 
 
 async def begin_form(call: CallbackQuery):
-    uid = call.from_user.id
-    form = form_get(uid)
-    consent = form["consent_at"] if form else None
-    if not consent:
-        # Согласие, данное при прошлой отправленной анкете, остаётся в силе
-        row = _DB.execute("SELECT consent_at FROM applications WHERE user_id=?",
-                          (uid,)).fetchone()
-        consent = row["consent_at"] if row else None
-    if consent:
-        form_save(uid, "name", {}, consent_at=consent)
-        text, kb = render_step("name", call.from_user.full_name)
-        await safe_edit(call, text, kb)
-    else:
-        form_save(uid, "consent", {})
-        await safe_edit(call, CONSENT_TEXT, kb_consent())
+    form_save(call.from_user.id, "city", {})
+    text, kb = render_step("city")
+    await safe_edit(call, text, kb)
     await call.answer()
 
 
-# ───────────── анкета: кнопки ─────────────
-async def go_step(target, uid: int, step: str, data: dict, full_name: str = "",
-                  edit: bool = True):
-    """Переход на шаг. target — CallbackQuery (редактируем) или Message (шлём новое)."""
-    form_save(uid, step, data)
-    msg = target.message if isinstance(target, CallbackQuery) else target
-
-    if step == "contact":
-        # Reply-клавиатуру нельзя повесить на отредактированное сообщение — шлём новое
-        if isinstance(target, CallbackQuery):
-            await safe_edit(target, "👍 Почти готово — остался последний вопрос.")
-        await msg.answer(_progress("contact") + QUESTIONS["contact"],
-                         reply_markup=kb_contact_reply())
+# ───────────── анкета ─────────────
+async def go_step(target, uid: int, step, data: dict, consent_at: str = None):
+    """Переход на шаг (или финал, если step=None).
+    target — CallbackQuery (редактируем сообщение) или Message (шлём новое)."""
+    if step is None:
+        await finish_form(target, uid, data, consent_at)
         return
-
-    if step == "confirm":
-        text, kb = render_confirm(data), kb_confirm()
-    else:
-        text, kb = render_step(step, full_name)
-
-    if isinstance(target, CallbackQuery) and edit:
+    form_save(uid, step, data, consent_at=consent_at)
+    text, kb = render_step(step)
+    if isinstance(target, CallbackQuery):
         await safe_edit(target, text, kb)
     else:
-        await msg.answer(text, reply_markup=kb)
+        await target.answer(text, reply_markup=kb)
+
+
+async def finish_form(target, uid: int, data: dict, consent_at: str = None):
+    """Анкета заполнена: сохраняем, считаем и показываем кнопку в личку менеджера."""
+    form_save(uid, "done", data, consent_at=consent_at)
+    user = target.from_user
+    app, is_update = submit_application(uid, user.username, user.full_name)
+    if app is None:  # не должно случаться — на всякий случай начинаем заново
+        await go_step(target, uid, "city", {})
+        return
+    text = READY_TEXT.format(form=form_preview(data))
+    kb = kb_ready(form_message(data))
+    if isinstance(target, CallbackQuery):
+        await safe_edit(target, text, kb)
+    else:
+        await target.answer(text, reply_markup=kb)
+    await notify_chat(target.bot, app, is_update)
 
 
 @dp.callback_query(F.data.startswith("f:"))
-async def cb_form(call: CallbackQuery, bot: Bot):
+async def cb_form(call: CallbackQuery):
     uid = call.from_user.id
     parts = call.data.split(":")
     action = parts[1]
-    form = form_get(uid)
 
     if action == "cancel":
         form_delete(uid)
-        await safe_edit(call, "Анкета отменена. Вы можете вернуться к ней в любой момент 🙂\n\n"
+        await safe_edit(call, "Анкета отменена. Вернуться к ней можно в любой момент 🙂\n\n"
                         + WELCOME_TEXT, kb_menu())
         await call.answer()
         return
 
-    if form is None:
-        # Старая кнопка без активной анкеты (например, после отправки) — в меню
+    if action == "restart":
+        form_save(uid, "city", {})
+        await go_step(call, uid, "city", {})
+        await call.answer()
+        return
+
+    form = form_get(uid)
+    if form is None or form["step"] not in QUESTIONS:
         await call.answer("Анкета уже не активна — начните заново из меню.")
         await safe_edit(call, WELCOME_TEXT, kb_menu())
         return
-
     step, data = form["step"], form["data"]
-
-    if action == "consent":
-        form_save(uid, "name", {}, consent_at=_now().isoformat(timespec="seconds"))
-        text, kb = render_step("name", call.from_user.full_name)
-        await safe_edit(call, text, kb)
-        await call.answer()
-        return
-
-    if not form["consent_at"]:
-        await safe_edit(call, CONSENT_TEXT, kb_consent())
-        await call.answer()
-        return
-
-    if action == "restart":
-        await go_step(call, uid, "name", {}, call.from_user.full_name)
-        await call.answer()
-        return
-
-    if action == "submit":
-        if step != "confirm":
-            await call.answer("Сначала заполните анкету до конца.")
-            return
-        app, is_update = submit_application(uid, call.from_user.username)
-        if app is None:
-            await call.answer("Не все ответы заполнены — давайте пройдём анкету ещё раз.")
-            await go_step(call, uid, "name", {}, call.from_user.full_name)
-            return
-        await safe_edit(call, THANKS_TEXT, kb_thanks(thanks_prefill(_app_data(app))))
-        await call.answer("Заявка отправлена ✅")
-        await notify_specialist(bot, app, is_update)
-        return
+    # Первый ответ = согласие с уведомлением об обработке данных
+    consent = form["consent_at"] or _now().isoformat(timespec="seconds")
 
     if action == "back":
-        prev = _prev_step(step) if step in STEP_ORDER or step == "city_text" else None
-        if step == "confirm":
-            prev = "contact"
+        prev = _prev_step(step)
         if prev:
-            await go_step(call, uid, prev, data, call.from_user.full_name)
-        await call.answer()
-        return
-
-    if action == "nm":
-        if step != "name":
-            await call.answer("Эта кнопка устарела.")
-            return
-        data["name"] = _short(call.from_user.full_name, 60)
-        await go_step(call, uid, "city", data)
+            await go_step(call, uid, prev, data, consent)
         await call.answer()
         return
 
@@ -1398,60 +1298,45 @@ async def cb_form(call: CallbackQuery, bot: Bot):
         q, idx = parts[2], parts[3]
         if q != step or q not in OPTIONS or not idx.isdigit() or int(idx) >= len(OPTIONS[q]):
             await call.answer("Эта кнопка устарела — ответьте на текущий вопрос.")
-            if step in OPTIONS or step in ("name", "city_text"):
-                await go_step(call, uid, step, data, call.from_user.full_name)
+            await go_step(call, uid, step, data)
             return
         i = int(idx)
         if q == "city" and i == CITY_OTHER:
-            await go_step(call, uid, "city_text", data)
+            await go_step(call, uid, "city_text", data, consent)
         else:
             data[q] = OPTIONS[q][i]
-            await go_step(call, uid, _next_step(q), data)
+            await go_step(call, uid, _next_step(q), data, consent)
         await call.answer()
         return
 
     await call.answer()
 
 
-async def notify_specialist(bot: Bot, app, is_update: bool = False):
-    """Отправляет заявку в чат специалиста (LEADS_CHAT_ID) или админам."""
-    targets = []
-    if LEADS_CHAT_ID:
-        try:
-            targets = [int(LEADS_CHAT_ID)]
-        except ValueError:
-            logging.error("LEADS_CHAT_ID должен быть числом, сейчас: %r", LEADS_CHAT_ID)
-    if not targets:
-        targets = sorted(ADMIN_IDS)
-    if not targets:
-        logging.warning("Заявка %s сохранена, но некому отправить (нет LEADS_CHAT_ID/ADMIN_IDS)",
-                        app["user_id"])
+async def notify_chat(bot: Bot, app, is_update: bool = False):
+    """Дублирует готовую анкету в чат LEADS_CHAT_ID (если задан)."""
+    if not LEADS_CHAT_ID:
         return
-
+    try:
+        chat = int(LEADS_CHAT_ID)
+    except ValueError:
+        logging.error("LEADS_CHAT_ID должен быть числом, сейчас: %r", LEADS_CHAT_ID)
+        return
     uid = app["user_id"]
     uname = app["username"]
     who = (f'<a href="https://t.me/{html.escape(uname)}">@{html.escape(uname)}</a>'
            if uname else f'<a href="tg://user?id={uid}">открыть профиль</a>')
     status = "🔄 <b>Обновлённая анкета</b>" if is_update else "📝 <b>Новая анкета</b>"
     text = "\n".join(
-        [f"{status} · {BRAND}", ""]
+        [f"{status} · {BRAND}", "",
+         f"👤 {html.escape(app['name'] or 'Без имени')} · {who} · ID <code>{uid}</code>"]
         + application_lines(app)
-        + ["", f"🔗 Telegram: {who} · ID <code>{uid}</code>",
-           f"🏷 Метка: <code>{html.escape(app['source'] or NO_SOURCE)}</code>",
-           f"🔒 Согласие на обработку ПДн: получено "
-           f"{datetime.fromisoformat(app['consent_at']).strftime('%d.%m.%Y %H:%M')} МСК"
-           if app["consent_at"] else "🔒 Согласие: —"]
+        + [f"🏷 Метка: <code>{html.escape(app['source'] or NO_SOURCE)}</code>", "",
+           "<i>Соискатель получил кнопку отправить эту анкету менеджеру в личку.</i>"]
     )
-    kb = None
-    if uname:
-        kb = InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text="💬 Написать кандидату", url=f"https://t.me/{uname}")
-        ]])
-    for chat in targets:
-        try:
-            await bot.send_message(chat, text, reply_markup=kb, disable_web_page_preview=True)
-        except Exception as e:  # noqa: BLE001 — заявка уже в БД, уведомление не критично
-            logging.error("Не удалось отправить заявку в чат %s: %s", chat, e)
+    try:
+        await bot.send_message(chat, text, disable_web_page_preview=True)
+    except Exception as e:  # noqa: BLE001 — анкета уже в БД, дубль не критичен
+        logging.error("Не удалось отправить анкету в чат %s: %s", chat, e)
 
 
 # ───────────── статистика и админ-команды ─────────────
@@ -1686,55 +1571,19 @@ async def on_private_text(message: Message):
     form = form_get(uid)
     step = form["step"] if form else None
     data = form["data"] if form else {}
-    full_name = message.from_user.full_name
-
-    if step == "name" and text:
-        if not (2 <= len(text) <= 60) or not re.search(r"[A-Za-zА-Яа-яЁё]", text):
-            await message.answer("Пожалуйста, напишите имя (от 2 до 60 символов).")
-            return
-        data["name"] = text
-        await go_step(message, uid, "city", data)
-        return
 
     if step == "city_text" and text:
         if not (2 <= len(text) <= 60) or not re.search(r"[A-Za-zА-Яа-яЁё]", text):
             await message.answer("Пожалуйста, напишите название города.")
             return
         data["city"] = text
-        await go_step(message, uid, "age", data)
+        await go_step(message, uid, "age", data,
+                      form["consent_at"] or _now().isoformat(timespec="seconds"))
         return
 
-    if step == "contact":
-        if text == BTN_BACK:
-            await message.answer("Хорошо, вернёмся назад.", reply_markup=ReplyKeyboardRemove())
-            await go_step(message, uid, "start", data)
-            return
-        if message.contact:
-            data["contact"] = message.contact.phone_number
-        elif text == BTN_TG_CONTACT:
-            uname = message.from_user.username
-            data["contact"] = f"Telegram @{uname}" if uname else f"Telegram (ID {uid})"
-        else:
-            phone = _find_phone(text)
-            if not phone:
-                await message.answer(
-                    "Не похоже на номер телефона. Пример: <code>+7 900 123-45-67</code>\n"
-                    "Или нажмите кнопку внизу 👇", reply_markup=kb_contact_reply())
-                return
-            data["contact"] = phone
-        await message.answer("✅ Контакт сохранён.", reply_markup=ReplyKeyboardRemove())
-        await go_step(message, uid, "confirm", data)
-        return
-
-    if step in OPTIONS or step in ("name", "city_text"):
+    if step in OPTIONS:
         await message.answer("Пожалуйста, выберите вариант кнопкой ниже 👇")
-        await go_step(message, uid, step, data, full_name)
-        return
-    if step == "confirm":
-        await message.answer(render_confirm(data), reply_markup=kb_confirm())
-        return
-    if step == "consent":
-        await message.answer(CONSENT_TEXT, reply_markup=kb_consent())
+        await go_step(message, uid, step, data)
         return
 
     await show_menu(message)
