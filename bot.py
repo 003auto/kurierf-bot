@@ -77,59 +77,58 @@ SLOGAN = "Твой город. Твой график. Твой выбор."
 
 # ─────────────────────────── ТЕКСТЫ ───────────────────────────
 INCOME_NOTE = (
-    "ℹ️ Доход и условия зависят от работодателя, региона, графика "
+    "Условия и доход зависят от работодателя, региона, графика "
     "и количества выполненных заказов."
 )
 
 WELCOME_TEXT = (
-    "🚚 <b>КУРЬЕР РФ</b>\n\n"
-    "👋 Добро пожаловать в «Курьер РФ»!\n\n"
-    "Мы помогаем находить работу и подработку в сфере курьерской доставки по России.\n\n"
-    "📝 Ответьте на 4 коротких вопроса — и отправьте готовую анкету менеджеру "
-    "в один клик. Он подберёт подходящие вакансии в вашем городе.\n\n"
-    "✅ Подбор вакансий бесплатный.\n\n"
+    "<b>Курьер РФ</b> — независимый сервис подбора курьерских вакансий по России.\n\n"
+    "Здесь можно узнать о форматах работы курьером и об условиях, а при желании — "
+    "ответить на 4 коротких вопроса. Менеджер по подбору предложит подходящие "
+    "вакансии в вашем городе.\n\n"
+    "Подбор вакансий для соискателей бесплатный.\n\n"
     f"<i>{SLOGAN}</i>"
 )
 
 ABOUT_TEXT = (
-    "ℹ️ <b>О «Курьер РФ»</b>\n\n"
+    "<b>О сервисе «Курьер РФ»</b>\n\n"
     "«Курьер РФ» — независимый сервис подбора курьерских вакансий по России.\n\n"
     "Мы помогаем соискателям находить подходящие предложения в сфере доставки "
-    "с учётом города, опыта, графика и желаемого дохода.\n\n"
+    "с учётом города, опыта и графика.\n\n"
     "Наша задача — сделать поиск работы простым и удобным.\n\n"
     "<b>Как это работает:</b>\n"
     "1. Вы отвечаете на 4 коротких вопроса в боте.\n"
-    "2. Отправляете готовую анкету менеджеру в личку — одной кнопкой.\n"
-    "3. Менеджер подбирает актуальные вакансии в вашем городе и отвечает вам.\n\n"
+    "2. Бот готовит анкету, которую вы можете отправить менеджеру по подбору.\n"
+    "3. Менеджер рассказывает об актуальных вакансиях в вашем городе.\n\n"
     "<i>«Курьер РФ» не является курьерской службой: мы помогаем найти работу "
     "у работодателей в сфере доставки. Подбор вакансий для соискателей бесплатный.</i>"
 )
 
 TERMS_TEXT = (
-    "📋 <b>Условия работы</b>\n\n"
-    "Конкретные условия определяет работодатель — специалист расскажет о них при подборе.\n\n"
+    "<b>Условия работы</b>\n\n"
+    "Конкретные условия определяет работодатель — менеджер расскажет о них при подборе.\n\n"
     "• <b>График:</b> подработка или постоянная работа — подбираем под ваши пожелания.\n"
     "• <b>Доход:</b> зависит от работодателя, региона, графика и количества "
     "выполненных заказов. Мы не гарантируем трудоустройство или определённый заработок.\n"
     "• <b>Оформление:</b> по условиям конкретного работодателя.\n"
-    "• <b>Возраст:</b> требования определяются работодателем и законодательством.\n"
+    "• <b>Возраст:</b> от 18 лет; требования определяются работодателем.\n"
     "• <b>Опыт:</b> есть вакансии и для тех, кто без опыта.\n\n"
-    "🔒 На этапе анкеты мы не запрашиваем паспортные данные, банковские реквизиты "
+    "На этапе подбора мы не запрашиваем паспортные данные, банковские реквизиты "
     "и фото документов.\n\n"
-    "✅ Подбор вакансий для соискателей бесплатный."
+    "Подбор вакансий для соискателей бесплатный."
 )
 
 DIRECTIONS_TEXT = (
-    "🧭 <b>Направления работы</b>\n\n"
-    "Подбираем вакансии по четырём направлениям. Выберите, чтобы узнать подробнее:\n\n"
+    "<b>Направления работы</b>\n\n"
+    "Подбираем вакансии по четырём направлениям. Выберите, чтобы узнать подробнее.\n\n"
     f"<i>{INCOME_NOTE}</i>"
 )
 
 DIRECTIONS = [
     {
-        "btn": "🚶 Пеший курьер",
+        "btn": "Пеший курьер",
         "text": (
-            "🚶 <b>Пеший курьер</b>\n\n"
+            "<b>Пеший курьер</b>\n\n"
             "Доставка заказов пешком в пределах района: документы, посылки, "
             "продукты, готовая еда.\n\n"
             "<b>Кому подходит:</b> студентам, тем, кто без опыта, и тем, "
@@ -139,19 +138,19 @@ DIRECTIONS = [
         ),
     },
     {
-        "btn": "🚴 Велокурьер",
+        "btn": "Велокурьер",
         "text": (
-            "🚴 <b>Велокурьер</b>\n\n"
+            "<b>Велокурьер</b>\n\n"
             "Доставка на велосипеде или электросамокате по ближним и средним маршрутам.\n\n"
-            "<b>Кому подходит:</b> тем, кто любит движение и хочет успевать больше заказов.\n"
+            "<b>Кому подходит:</b> тем, кто любит движение.\n"
             "<b>Что понадобится:</b> смартфон, велосипед или самокат.\n"
             "<b>Транспорт:</b> свой или арендный — зависит от работодателя."
         ),
     },
     {
-        "btn": "🏍 Мотокурьер",
+        "btn": "Мотокурьер",
         "text": (
-            "🏍 <b>Мотокурьер</b>\n\n"
+            "<b>Мотокурьер</b>\n\n"
             "Доставка на мотоцикле, скутере или мопеде по городу, в том числе "
             "по более длинным маршрутам.\n\n"
             "<b>Кому подходит:</b> тем, у кого есть мототранспорт и опыт вождения.\n"
@@ -160,9 +159,9 @@ DIRECTIONS = [
         ),
     },
     {
-        "btn": "🚗 Автокурьер",
+        "btn": "Автокурьер",
         "text": (
-            "🚗 <b>Автокурьер</b>\n\n"
+            "<b>Автокурьер</b>\n\n"
             "Доставка на автомобиле по городу и области: документы, посылки, "
             "крупные заказы.\n\n"
             "<b>Кому подходит:</b> водителям, которые хотят работать в доставке.\n"
@@ -173,17 +172,17 @@ DIRECTIONS = [
 ]
 
 PD_NOTE = (
-    "🔒 <i>Отвечая на вопросы, вы соглашаетесь на обработку ответов в целях подбора "
+    "<i>Отвечая на вопросы, вы соглашаетесь на обработку ответов в целях подбора "
     "вакансий. Паспорт, банковские данные и фото документов мы не запрашиваем. "
     "Удалить данные: /delete_data</i>"
 )
 
 READY_TEXT = (
-    "✅ <b>Анкета готова!</b>\n\n"
+    "<b>Анкета готова</b>\n\n"
     "{form}\n\n"
-    "👇 Нажмите «📨 Отправить анкету менеджеру» — откроется чат с менеджером, "
-    "анкета уже будет вписана в сообщение. Останется только нажать «Отправить» ➤\n\n"
-    "Менеджер подберёт подходящие вакансии в вашем городе и ответит вам."
+    "Кнопка ниже откроет чат с менеджером по подбору — анкета уже будет "
+    "в поле сообщения. Её можно проверить и отправить.\n\n"
+    "Менеджер ответит и расскажет о подходящих вакансиях в вашем городе."
 )
 
 # ─────────────────────────── АНКЕТА ───────────────────────────
@@ -194,26 +193,25 @@ STEP_ORDER = ["city", "age", "format", "schedule"]
 QUESTIONS = {
     "city": "В каком городе вы ищете работу?",
     "city_text": "Напишите название вашего города сообщением.",
-    "age": ("Сколько вам лет?\n\n<i>Возрастные требования определяются условиями "
-            "работодателя и законодательством.</i>"),
+    "age": ("Сколько вам лет?\n\n<i>Подбираем вакансии для соискателей от 18 лет.</i>"),
     "format": "Какой формат работы вам интересен?",
     "schedule": "Какой график вам подходит?",
 }
 
 OPTIONS = {
     "city": ["Москва", "Санкт-Петербург", "Екатеринбург", "Новосибирск",
-             "Казань", "Нижний Новгород", "Краснодар", "✏️ Другой город"],
-    "age": ["16–17", "18–25", "26–35", "36–45", "46 и старше"],
-    "format": ["🚶 Пеший", "🚴 Вело", "🏍 Мото", "🚗 Авто", "🤔 Пока не знаю"],
+             "Казань", "Нижний Новгород", "Краснодар", "Другой город"],
+    "age": ["18–25", "26–35", "36–45", "46 и старше"],
+    "format": ["Пеший", "Вело", "Мото", "Авто", "Пока не знаю"],
     "schedule": ["Подработка", "Постоянная работа", "Пока не решил(а)"],
 }
 CITY_OTHER = len(OPTIONS["city"]) - 1
 
 FIELD_LABELS = [
-    ("city", "🏙 Город"),
-    ("age", "🎂 Возраст"),
-    ("format", "🚚 Формат"),
-    ("schedule", "🕐 График"),
+    ("city", "Город"),
+    ("age", "Возраст"),
+    ("format", "Формат"),
+    ("schedule", "График"),
 ]
 
 # Подписи шагов для статистики (где люди бросают анкету)
@@ -993,25 +991,26 @@ def hr_url(prefill: str) -> str:
 
 def btn_specialist(prefill: str = None) -> InlineKeyboardButton:
     prefill = prefill or "Здравствуйте! Хочу подобрать курьерскую вакансию."
-    return InlineKeyboardButton(text="💬 Связаться со специалистом", url=hr_url(prefill))
+    return InlineKeyboardButton(text="Написать менеджеру", url=hr_url(prefill))
 
 
 def btn_home() -> InlineKeyboardButton:
-    return InlineKeyboardButton(text="🏠 В меню", callback_data="m:home")
+    return InlineKeyboardButton(text="В меню", callback_data="m:home")
 
 
 def kb_menu() -> InlineKeyboardMarkup:
+    # Переход в личку менеджера — только после анкеты: бот не должен выглядеть
+    # «переходником» (правила Telegram Ads, п. 4.3).
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📝 Подобрать вакансию", callback_data="m:form")],
-        [InlineKeyboardButton(text="🧭 Направления работы", callback_data="m:dirs")],
-        [InlineKeyboardButton(text="📋 Условия работы", callback_data="m:terms")],
-        [InlineKeyboardButton(text="ℹ️ О компании", callback_data="m:about")],
-        [btn_specialist()],
+        [InlineKeyboardButton(text="Подобрать вакансию", callback_data="m:form")],
+        [InlineKeyboardButton(text="Направления работы", callback_data="m:dirs")],
+        [InlineKeyboardButton(text="Условия работы", callback_data="m:terms")],
+        [InlineKeyboardButton(text="О сервисе", callback_data="m:about")],
     ])
 
 
 def kb_back_menu(extra: list = None) -> InlineKeyboardMarkup:
-    rows = [[InlineKeyboardButton(text="📝 Подобрать вакансию", callback_data="m:form")]]
+    rows = [[InlineKeyboardButton(text="Подобрать вакансию", callback_data="m:form")]]
     rows += extra or []
     rows.append([btn_home()])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -1020,32 +1019,32 @@ def kb_back_menu(extra: list = None) -> InlineKeyboardMarkup:
 def kb_about() -> InlineKeyboardMarkup:
     extra = []
     if SITE_URL:
-        extra.append([InlineKeyboardButton(text="🌐 Наш сайт", url=SITE_URL)])
+        extra.append([InlineKeyboardButton(text="Наш сайт", url=SITE_URL)])
     if PRIVACY_URL:
-        extra.append([InlineKeyboardButton(text="📄 Политика обработки данных", url=PRIVACY_URL)])
+        extra.append([InlineKeyboardButton(text="Политика обработки данных", url=PRIVACY_URL)])
     return kb_back_menu(extra)
 
 
 def kb_directions() -> InlineKeyboardMarkup:
     rows = [[InlineKeyboardButton(text=d["btn"], callback_data=f"m:dir:{i}")]
             for i, d in enumerate(DIRECTIONS)]
-    rows.append([InlineKeyboardButton(text="📝 Подобрать вакансию", callback_data="m:form")])
+    rows.append([InlineKeyboardButton(text="Подобрать вакансию", callback_data="m:form")])
     rows.append([btn_home()])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def kb_direction_detail() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📝 Подобрать вакансию", callback_data="m:form")],
-        [InlineKeyboardButton(text="⬅️ К направлениям", callback_data="m:dirs")],
+        [InlineKeyboardButton(text="Подобрать вакансию", callback_data="m:form")],
+        [InlineKeyboardButton(text="К направлениям", callback_data="m:dirs")],
         [btn_home()],
     ])
 
 
 def kb_ready(form_text: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📨 Отправить анкету менеджеру", url=hr_url(form_text))],
-        [InlineKeyboardButton(text="✏️ Изменить ответы", callback_data="f:restart")],
+        [InlineKeyboardButton(text="Отправить анкету менеджеру", url=hr_url(form_text))],
+        [InlineKeyboardButton(text="Изменить ответы", callback_data="f:restart")],
         [btn_home()],
     ])
 
@@ -1083,11 +1082,11 @@ def render_step(step: str):
         rows += [btns[i:i + 2] for i in range(0, len(btns), 2)] if two else [[b] for b in btns]
     nav = []
     if _prev_step(step):
-        nav.append(InlineKeyboardButton(text="⬅️ Назад", callback_data="f:back"))
-    nav.append(InlineKeyboardButton(text="✖️ Отменить", callback_data="f:cancel"))
+        nav.append(InlineKeyboardButton(text="Назад", callback_data="f:back"))
+    nav.append(InlineKeyboardButton(text="Отменить", callback_data="f:cancel"))
     rows.append(nav)
     if step == "city" and PRIVACY_URL:
-        rows.append([InlineKeyboardButton(text="📄 Политика обработки данных", url=PRIVACY_URL)])
+        rows.append([InlineKeyboardButton(text="Политика обработки данных", url=PRIVACY_URL)])
     text = _progress(step) + QUESTIONS[step]
     if step == "city":
         text += "\n\n" + PD_NOTE
@@ -1102,7 +1101,7 @@ def _plain(v: str) -> str:
 def form_message(data: dict) -> str:
     """Готовое первое сообщение менеджеру (вписывается в поле ввода)."""
     lines = ["Здравствуйте! Хочу подобрать курьерскую вакансию.", "", "Анкета:"]
-    lines += [f"{label.split(' ', 1)[1]}: {_plain(str(data.get(key) or '—'))}"
+    lines += [f"{label}: {_plain(str(data.get(key) or '—'))}"
               for key, label in FIELD_LABELS]
     return "\n".join(lines)
 
@@ -1168,18 +1167,18 @@ async def cmd_start(message: Message, command: CommandObject):
 @dp.message(Command("menu"))
 @dp.message(Command("reset"))
 async def cmd_menu(message: Message):
-    await message.answer("🏠", reply_markup=ReplyKeyboardRemove())
+    await message.answer("Главное меню", reply_markup=ReplyKeyboardRemove())
     await show_menu(message)
 
 
 @dp.message(Command("delete_data"))
 async def cmd_delete_data(message: Message):
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🗑 Да, удалить мои данные", callback_data="dd:yes")],
-        [InlineKeyboardButton(text="✖️ Отмена", callback_data="m:home")],
+        [InlineKeyboardButton(text="Да, удалить мои данные", callback_data="dd:yes")],
+        [InlineKeyboardButton(text="Отмена", callback_data="m:home")],
     ])
     await message.answer(
-        "🔒 <b>Отзыв согласия и удаление данных</b>\n\n"
+        "<b>Отзыв согласия и удаление данных</b>\n\n"
         "Мы удалим вашу анкету и ответы из бота. Если вы уже общались со специалистом, "
         "напишите ему, чтобы он тоже удалил ваши данные у себя.\n\nУдалить?",
         reply_markup=kb,
@@ -1189,7 +1188,7 @@ async def cmd_delete_data(message: Message):
 @dp.callback_query(F.data == "dd:yes")
 async def cb_delete_data(call: CallbackQuery):
     delete_user_data(call.from_user.id)
-    await safe_edit(call, "✅ Ваши данные удалены из бота. Согласие отозвано.",
+    await safe_edit(call, "Ваши данные удалены из бота. Согласие отозвано.",
                     InlineKeyboardMarkup(inline_keyboard=[[btn_home()]]))
     await call.answer()
 
@@ -1267,7 +1266,7 @@ async def cb_form(call: CallbackQuery):
 
     if action == "cancel":
         form_delete(uid)
-        await safe_edit(call, "Анкета отменена. Вернуться к ней можно в любой момент 🙂\n\n"
+        await safe_edit(call, "Анкета отменена. Вернуться к ней можно в любой момент.\n\n"
                         + WELCOME_TEXT, kb_menu())
         await call.answer()
         return
@@ -1297,7 +1296,7 @@ async def cb_form(call: CallbackQuery):
     if action == "a" and len(parts) == 4:
         q, idx = parts[2], parts[3]
         if q != step or q not in OPTIONS or not idx.isdigit() or int(idx) >= len(OPTIONS[q]):
-            await call.answer("Эта кнопка устарела — ответьте на текущий вопрос.")
+            await call.answer("Эта кнопка устарела, ответьте на текущий вопрос.")
             await go_step(call, uid, step, data)
             return
         i = int(idx)
@@ -1436,8 +1435,7 @@ _PENDING_BROADCAST = {}  # {admin_id: {"text": str, "recipients": [uid, ...]}}
 
 def kb_broadcast_cta() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="📝 Подобрать вакансию", callback_data="m:form")],
-        [btn_specialist()],
+        [InlineKeyboardButton(text="Подобрать вакансию", callback_data="m:form")],
     ])
 
 
@@ -1564,7 +1562,7 @@ async def on_private_text(message: Message):
     uid = message.from_user.id
     text = (message.text or "").strip()
     if text.startswith("/"):
-        await message.answer("Не знаю такой команды 🙂", reply_markup=ReplyKeyboardRemove())
+        await message.answer("Такой команды нет. Вот главное меню.", reply_markup=ReplyKeyboardRemove())
         await show_menu(message)
         return
 
@@ -1582,7 +1580,7 @@ async def on_private_text(message: Message):
         return
 
     if step in OPTIONS:
-        await message.answer("Пожалуйста, выберите вариант кнопкой ниже 👇")
+        await message.answer("Пожалуйста, выберите вариант кнопкой ниже.")
         await go_step(message, uid, step, data)
         return
 
