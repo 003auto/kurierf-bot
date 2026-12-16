@@ -73,7 +73,7 @@ DATA_FILE = os.getenv("DATA_FILE", "stats.json")
 DB_FILE = os.getenv("DB_FILE") or (os.path.splitext(DATA_FILE)[0] + ".db")
 
 BRAND = "Курьер РФ"
-SLOGAN = "Твой город. Твой график. Твой выбор."
+SLOGAN = "Ваш город. Ваш график. Ваш выбор."
 
 # ─────────────────────────── ТЕКСТЫ ───────────────────────────
 INCOME_NOTE = (
